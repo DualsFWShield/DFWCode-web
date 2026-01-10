@@ -30,45 +30,7 @@
 <body>
 
     <!-- LICENSE MODAL -->
-    <div class="modal-bg" id="modal">
-        <div class="modal">
-            <!-- NORMAL VIEW -->
-            <div id="modal-content">
-                <i class="fa-solid fa-crown" style="font-size:3rem; color:var(--gold); margin-bottom:15px;"></i>
-                <h2>Activate <span class="fake-badge-pro">PRO</span></h2>
-                <p style="color:var(--text-muted); margin-bottom:20px; margin-top:5px; font-size:0.9rem;">Get your PRO
-                    key from the creator and unlock all features now.</p>
 
-                <input type="text" id="licenseKey" class="key-input" placeholder="XXXX-XXXX-XXXX-XXXX">
-                <div id="status-msg" style="height:20px; font-size:0.8rem; margin-bottom:10px;"></div>
-
-                <button class="btn btn-p" style="width:100%; justify-content:center; margin-top:5px;"
-                    onclick="AuthSystem.attemptLogin()">Validate License</button>
-                <button class="btn btn-s" style="width:100%; justify-content:center; margin-top:5px; border:none;"
-                    onclick="closeModal()">Close</button>
-            </div>
-
-            <!-- HIDDEN ADMIN PANEL (Injected via JS) -->
-            <div id="admin-interface" class="hidden admin-panel">
-                <div class="admin-header">
-                    <h3 style="color:#f472b6"><i class="fa-solid fa-terminal"></i> ROOT_ACCESS</h3>
-                    <button onclick="AdminTools.close()"
-                        style="background:none; border:none; color:white; cursor:pointer">✕</button>
-                </div>
-                <div class="form-row">
-                    <div class="col"><label>Quantity</label><input type="number" id="gen-count" value="5"></div>
-                    <div class="col"><label>Action</label><button class="btn btn-p" style="width:100%;"
-                            onclick="AdminTools.generate(Security)">Generate</button></div>
-                </div>
-                <div class="console" id="admin-console">
-                    > System ready...<br>
-                    > Waiting for command...
-                </div>
-                <button class="btn btn-s" style="width:100%; justify-content:center; border-color:#334155"
-                    onclick="AdminTools.copyAll()">Copy All</button>
-            </div>
-        </div>
-    </div>
 
     <!-- ICON MODAL -->
     <div class="modal-bg" id="icon-modal">
@@ -117,10 +79,7 @@
         </div>
 
         <div style="flex:1"></div>
-        <div class="nav-item" onclick="openModal()" id="lockBtn">
-            <i class="fa-solid fa-lock" style="color:var(--gold)"></i>
-            <div class="tooltip">Premium</div>
-        </div>
+
     </div>
 
     <!-- SETTINGS PANEL -->
@@ -157,9 +116,8 @@
                 <div id="qr-inputs"></div>
 
                 <!-- Expert Mode -->
-                <div class="group-label">Expert & Density <span class="badge-pro" data-trigger="secret">PRO</span></div>
-                <div class="locked-area" id="lock-expert">
-                    <div class="lock-badge">PRO</div>
+                <div class="group-label">Expert & Density</div>
+                <div id="expert-settings">
                     <div class="form-row">
                         <div class="col">
                             <label>Correction (ECL)</label>
@@ -183,9 +141,8 @@
                 </div>
 
                 <!-- Templates -->
-                <div class="group-label">Templates <span class="badge-pro">PRO</span></div>
-                <div class="locked-area" id="lock-templates">
-                    <div class="lock-badge">PRO</div>
+                <div class="group-label">Templates</div>
+                <div id="templates-area">
                     <div id="template-grid" class="vis-grid" style="grid-template-columns: repeat(4, 1fr);">
                         <!-- Templates injected by JS -->
                     </div>
@@ -218,8 +175,7 @@
                     Color
                 </label>
 
-                <div class="locked-area" id="lock-grad" style="margin-top:10px;">
-                    <div class="lock-badge">PRO</div>
+                <div style="margin-top:10px;">
                     <label>Gradient (Color 2)</label>
                     <div class="color-picker-wrapper">
                         <div class="color-preview" style="background-color: #000000;"
@@ -290,9 +246,8 @@
                 </div>
 
                 <!-- Images -->
-                <div class="group-label">Branding & Background <span class="badge-pro">PRO</span></div>
-                <div class="locked-area" id="lock-imgs">
-                    <div class="lock-badge">PRO</div>
+                <div class="group-label">Branding & Background</div>
+                <div>
                     <label>Logo / Icon</label>
                     <div class="form-row" style="align-items: stretch; min-height: 50px;">
                         <div class="col">
@@ -350,9 +305,8 @@
                 </div>
 
                 <!-- Frame -->
-                <div class="group-label">Frame <span class="badge-pro">PRO</span></div>
-                <div class="locked-area" id="lock-cta">
-                    <div class="lock-badge">PRO</div>
+                <div class="group-label">Frame</div>
+                <div>
                     <label>Text (e.g., SCAN ME)</label>
                     <input type="text" id="ctaText" placeholder="SCAN ME" oninput="updateFrame()">
                     <div class="form-row" style="margin-top:10px;">
@@ -394,9 +348,8 @@
                 <label>Data</label>
                 <input type="text" id="barData" value="DFWCode Rocks" oninput="updateBar()">
 
-                <div class="group-label">Appearance <span class="badge-pro">PRO</span></div>
-                <div class="locked-area">
-                    <div class="lock-badge">PRO</div>
+                <div class="group-label">Appearance</div>
+                <div>
                     <div class="form-row">
                         <div class="col">
                             <label>Bars</label>
@@ -457,7 +410,6 @@
             <div class="controls-area">
                 <p style="color:var(--text-muted); font-size:0.8rem; margin-bottom:15px;">
                     Generate multiple QR codes at once. Enter one URL/Text per line.
-                    <br><span style="color:var(--gold)">PRO Feature</span>
                 </p>
                 <textarea id="bulk-input" rows="10"
                     placeholder="https://site1.com&#10;https://site2.com&#10;Free text..."

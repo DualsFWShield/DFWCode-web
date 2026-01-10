@@ -5,8 +5,20 @@ import { populateIconModal } from './icons.js';
 
 export function switchMode(m) {
     state.mode = m;
-    document.getElementById('btn-mode-qr').classList.toggle('active', m === 'qr');
-    document.getElementById('btn-mode-bar').classList.toggle('active', m === 'bar');
+    const btnQr = document.getElementById('btn-mode-qr');
+    const btnBar = document.getElementById('btn-mode-bar');
+    const btnHistory = document.getElementById('btn-history');
+    const btnBulk = document.getElementById('btn-bulk');
+
+    // Reset all
+    btnQr.classList.remove('active');
+    btnBar.classList.remove('active');
+    btnHistory.classList.remove('active');
+    if (btnBulk) btnBulk.classList.remove('active');
+
+    // Activate current
+    if (m === 'qr') btnQr.classList.add('active');
+    if (m === 'bar') btnBar.classList.add('active');
 
     document.getElementById('qr-settings').classList.toggle('hidden', m !== 'qr');
     document.getElementById('bar-settings').classList.toggle('hidden', m !== 'bar');
@@ -34,12 +46,8 @@ export function setupDropZone(zoneId, fileHandler) {
 }
 
 export function openIconModal() {
-    if (state.isPro) {
-        populateIconModal();
-        document.getElementById('icon-modal').style.display = 'flex';
-    } else {
-        openModal(); // Auth modal
-    }
+    populateIconModal();
+    document.getElementById('icon-modal').style.display = 'flex';
 }
 
 export function closeIconModal() { document.getElementById('icon-modal').style.display = 'none'; }

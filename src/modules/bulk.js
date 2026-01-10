@@ -1,6 +1,4 @@
 import { state } from './state.js';
-import { openModal } from './auth.js';
-import { updateQR } from './qr.js';
 
 export const BulkSystem = {
     isProcessing: false,
@@ -10,8 +8,25 @@ export const BulkSystem = {
     },
 
     async generateBatch(lines) {
-        if (!state.isPro) { openModal(); return; }
         if (this.isProcessing) return;
+
+        // Use a dedicated instance for bulk generation to avoid UI conflicts
+        const bulkEngine = new QRCodeStyling({
+            width: 1000, height: 1000, type: "svg",
+            imageOptions: { crossOrigin: "anonymous", margin: 10 },
+            dotsOptions: { color: document.getElementById('colDots')?.value || "#000000", type: state.design.dot || "square" },
+            backgroundOptions: { color: document.getElementById('colBg')?.value || "#ffffff" },
+            cornersSquareOptions: { color: document.getElementById('colCorner')?.value || "#000000", type: state.design.cornerSquare || "square" },
+            cornersDotOptions: { type: state.design.cornerDot || "square" }
+        });
+
+        // Apply global or specific colors if needed (simplified for now to match current UI state)
+        // Ideally, we'd read all current state.design props here.
+        bulkEngine.update({
+            dotsOptions: { color: document.getElementById('colDots').value },
+            backgroundOptions: { color: document.getElementById('colBg').value },
+            cornersSquareOptions: { color: document.getElementById('colCorner').value }
+        });
 
         const zip = new JSZip();
         const folder = zip.folder("dfw-codes");
@@ -19,77 +34,64 @@ export const BulkSystem = {
         this.isProcessing = true;
         const btn = document.getElementById('btn-bulk-gen');
         const originalText = btn.innerText;
-        btn.innerText = "Generating...";
+        btn.innerText = "Initializing...";
         btn.disabled = true;
 
-        const originalData = document.getElementById('v-url') ? document.getElementById('v-url').value : '';
-        const qrInput = document.getElementById('v-url') || document.getElementById('v-text');
-
-        if (!qrInput) {
-            alert("Please select URL or Text mode for Bulk generation.");
-            this.isProcessing = false;
-            btn.innerText = originalText;
-            btn.disabled = false;
-            return;
+        // Visual feedback container
+        const statusArea = document.querySelector('#bulk-panel .controls-area');
+        let progBar = document.getElementById('bulk-progress');
+        if (!progBar) {
+            progBar = document.createElement('div');
+            progBar.id = 'bulk-progress';
+            progBar.style.width = '0%';
+            progBar.style.height = '4px';
+            progBar.style.background = 'var(--primary)';
+            progBar.style.marginTop = '10px';
+            progBar.style.transition = 'width 0.1s';
+            statusArea.appendChild(progBar);
         }
 
         try {
-            for (let i = 0; i < lines.length; i++) {
+            const total = lines.length;
+            for (let i = 0; i < total; i++) {
                 const line = lines[i].trim();
                 if (!line) continue;
 
-                // Update input and regenerate QR
-                qrInput.value = line;
-                // Force update state
-                // We need to wait for the QR to render
-                updateQR();
+                // Update text
+                btn.innerText = `Generating ${i + 1}/${total}`;
+                progBar.style.width = `${((i + 1) / total) * 100}%`;
 
-                // Wait a bit for the DOM/Canvas to update (since we use the rendered SVG/Canvas)
-                await new Promise(r => setTimeout(r, 200));
+                // Update engine data
+                bulkEngine.update({ data: line });
 
-                const blob = await this.getQrBlob();
-                folder.file(`qr-${i + 1}-${line.replace(/[^a-z0-9]/gi, '_')}.png`, blob);
+                // Wait for the internal promise of the library if it had one, 
+                // but getRawData is usually async or we can await it.
+                // Since getRawData returns a Blob directly in modern versions, we await it.
+                const blob = await bulkEngine.getRawData('png');
 
-                btn.innerText = `Generating... ${i + 1}/${lines.length}`;
+                if (blob) {
+                    folder.file(`qr-${i + 1}-${line.replace(/[^a-z0-9]/gi, '_').substring(0, 20)}.png`, blob);
+                }
             }
 
+            btn.innerText = "Zipping...";
             const content = await zip.generateAsync({ type: "blob" });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(content);
             a.download = "dfw-codes-bulk.zip";
             a.click();
 
+            // Cleanup
+            URL.revokeObjectURL(a.href);
+
         } catch (e) {
-            console.error(e);
-            alert("Error during bulk generation.");
+            console.error("Bulk Generation Error:", e);
+            alert("Error during bulk generation. See console.");
         } finally {
             this.isProcessing = false;
             btn.innerText = originalText;
             btn.disabled = false;
-            qrInput.value = originalData; // Restore
-            updateQR();
+            if (progBar) progBar.remove();
         }
-    },
-
-    getQrBlob() {
-        return new Promise(resolve => {
-            const wrapper = document.getElementById('qr-wrapper');
-            const svg = wrapper.querySelector("svg");
-
-            // Basic SVG to PNG conversion (simplified version of download logic)
-            const s = new XMLSerializer().serializeToString(svg);
-            const img = new Image();
-            img.onload = () => {
-                const cvs = document.createElement('canvas');
-                cvs.width = 1000;
-                cvs.height = 1000;
-                const ctx = cvs.getContext('2d');
-                ctx.fillStyle = document.getElementById('colBg').value || '#ffffff';
-                ctx.fillRect(0, 0, cvs.width, cvs.height);
-                ctx.drawImage(img, 0, 0);
-                cvs.toBlob(resolve);
-            };
-            img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(s)));
-        });
     }
 };

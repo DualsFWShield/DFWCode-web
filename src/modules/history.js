@@ -23,7 +23,7 @@ export const HistorySystem = {
         const item = {
             id: Date.now(),
             timestamp: new Date().toISOString(),
-            type: state.qrType,
+            type: state.mode === 'bar' ? document.getElementById('barType').value : state.qrType,
             data: data,
             preview: data // Simplified for now
         };

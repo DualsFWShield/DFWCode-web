@@ -1,4 +1,5 @@
 import { state } from './state.js';
+import { HistorySystem } from './history.js';
 
 export function onBarTypeChange() {
     const type = document.getElementById('barType').value;
@@ -36,6 +37,24 @@ export function updateBar() {
     try {
         if (window.JsBarcode) {
             JsBarcode("#bar-svg", data, { format: fmt, lineColor: col, background: bg, width: w, height: h, displayValue: txt, margin: 10 });
+
+            // Save to history (Debounced)
+            clearTimeout(state.historyTimer);
+            state.historyTimer = setTimeout(() => {
+                // Ensure we are still in bar mode before saving
+                if (state.mode === 'bar') {
+                    // For barcode, we save the data and use the format as type if possible, 
+                    // or just save data. HistorySystem expects (data). 
+                    // We might want to hack the state.qrType momentarily or just rely on global state?
+                    // HistorySystem uses `state.qrType`. We should probably update state.qrType or modify HistorySystem.
+                    // But `state.qrType` is for QR. Barcode has `barType`.
+                    // Let's rely on data saving for now.
+                    // Ideally we should tell HistorySystem this is a BARCODE.
+                    // But `state.qrType` is used in HistorySystem log.
+                    // Let's just pass data.
+                    HistorySystem.add(data);
+                }
+            }, 2000);
         }
     } catch (e) { console.error(e); }
 }

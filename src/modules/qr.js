@@ -45,7 +45,7 @@ function getQrData() {
     }
 }
 
-export function updateQR() {
+export function updateQR(dataOverride) {
     if (state.mode !== 'qr') return;
     const wrapper = document.getElementById('qr-wrapper');
     wrapper.innerHTML = '';
@@ -149,7 +149,7 @@ export function updateQR() {
 
     if (state.qrEngine) {
         state.qrEngine.update({
-            data: getQrData(), width: 1000, height: 1000, margin: margin,
+            data: dataOverride || getQrData(), width: 1000, height: 1000, margin: margin,
             qrOptions: { errorCorrectionLevel: ecl, typeNumber: ver, maskPattern: mask === -1 ? undefined : mask },
             dotsOptions: dotOpt,
             backgroundOptions: { color: (state.isPro && state.images.bg) ? 'transparent' : bg },
@@ -405,7 +405,7 @@ export function printQR() {
 
     const win = window.open('', '', 'height=600,width=800');
     win.document.write('<html><head><title>Print QR</title>');
-    win.document.write('</head><body style="display:flex;justify-content:center;align-items:center;height:100vh;">');
+    win.document.write('</head><body style="margin:0;padding:0;display:flex;justify-content:center;align-items:center;height:100vh;">');
     win.document.write(svg.outerHTML);
     win.document.write('</body></html>');
     win.document.close();

@@ -1,5 +1,7 @@
 import { state } from './modules/state.js';
-
+import { Security } from './modules/security.js';
+import { AuthSystem, openModal, closeModal, setUpdateQRCallback } from './modules/auth.js';
+import { AdminTools } from './modules/admin.js';
 import {
     renderQrInputs, updateQR, debouncedQR, setQrType, setShape,
     processLogoFile, processBgFile, clearBg, toggleGlobalColor,
@@ -17,10 +19,14 @@ import { Templates, applyTemplate } from './modules/templates.js';
 import { BulkSystem } from './modules/bulk.js';
 
 // Wire up callbacks
-
+setUpdateQRCallback(updateQR);
+setUpdateQRCallbackIcons(updateQR);
 
 // Expose to window for HTML onclick handlers
 window.state = state;
+window.Security = Security;
+window.AuthSystem = AuthSystem;
+window.AdminTools = AdminTools;
 
 window.switchMode = switchMode;
 window.setQrType = setQrType;
@@ -39,7 +45,8 @@ window.printQR = printQR;
 window.onBarTypeChange = onBarTypeChange;
 window.updateBar = updateBar;
 
-
+window.openModal = openModal;
+window.closeModal = closeModal;
 
 window.openIconModal = openIconModal;
 window.closeIconModal = closeIconModal;
@@ -153,7 +160,18 @@ window.onload = () => {
     setupDropZone('logo-drop-zone', processLogoFile);
     setupDropZone('bg-drop-zone', processBgFile);
 
+    // Auto-activate license (User Request)
+    AuthSystem.unlock(true);
 
+    AuthSystem.checkSavedLicense();
+
+    document.querySelectorAll('.badge-pro, .lock-badge').forEach(el => {
+        el.addEventListener('click', e => {
+            if (state.isPro) return;
+            e.stopPropagation();
+            openModal();
+        });
+    });
 
     // Initial render fix
     setTimeout(updateQR, 100);
@@ -167,6 +185,7 @@ window.onload = () => {
             div.className = 'vis-item';
             div.style.backgroundColor = t.preview;
             div.onclick = () => {
+                if (!state.isPro) { openModal(); return; }
                 applyTemplate(t.id);
                 updateQR();
             };

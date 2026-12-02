@@ -1,7 +1,11 @@
-const CACHE_NAME = 'dfwcode-v1';
+const CACHE_NAME = 'dfwcode-v2';
 const ASSETS = [
     './',
     './index.html',
+    './icon.svg',
+    './icon-monochrome.svg',
+    './dfws-adapter.css',
+    './dfws-bridge.js',
     './src/css/style.css',
     './src/main.js',
     './src/modules/state.js',
@@ -26,6 +30,21 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
+    const url = new URL(e.request.url);
+    if (url.origin === 'https://ui.dualsfwshield.be') {
+        e.respondWith(
+            fetch(e.request)
+                .then((res) => {
+                    if (res && res.ok && e.request.method === 'GET') {
+                        const clone = res.clone();
+                        caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
+                    }
+                    return res;
+                })
+                .catch(() => caches.match(e.request))
+        );
+        return;
+    }
     e.respondWith(
         caches.match(e.request).then((response) => response || fetch(e.request))
     );

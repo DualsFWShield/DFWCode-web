@@ -1,0 +1,12 @@
+{
+  "appId": "be.dualsfwshield.dfwcode",
+  "appName": "DFWCode",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

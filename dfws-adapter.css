@@ -1,0 +1,249 @@
+/* ==========================================================================
+   dfws-adapter.css — DFWS-Core Integration Layer for DFWCode Studio
+   ========================================================================== */
+
+:root[data-dfws-app="dfwcode"] {
+  --dfws-z-backdrop: 890;
+  --dfws-z-modal: 900;
+  --dfws-z-switcher: 950;
+  --dfws-z-toast: 1000;
+
+  --bg-app: var(--dfws-bg);
+  --bg-sidebar: var(--dfws-surface);
+  --bg-input: var(--dfws-surface-2);
+  --border: var(--dfws-border);
+  --primary: var(--dfws-accent);
+  --gold: var(--dfws-warning);
+  --danger: var(--dfws-danger);
+  --success: var(--dfws-success);
+  --text: var(--dfws-text);
+  --text-muted: var(--dfws-text-secondary);
+}
+
+:root[data-dfws-app="dfwcode"] body,
+:root[data-dfws-app="dfwcode"] button,
+:root[data-dfws-app="dfwcode"] input,
+:root[data-dfws-app="dfwcode"] select,
+:root[data-dfws-app="dfwcode"] textarea {
+  font-family: var(--dfws-font-main);
+}
+
+:root[data-dfws-app="dfwcode"] body {
+  background-color: var(--dfws-bg);
+  color: var(--dfws-text);
+}
+
+:root[data-dfws-app="dfwcode"] .sidebar {
+  background: var(--dfws-surface);
+  border-color: var(--dfws-border);
+}
+
+:root[data-dfws-app="dfwcode"] .sidebar .logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+:root[data-dfws-app="dfwcode"] .dfwcode-brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 22%;
+  display: block;
+}
+
+:root[data-dfws-app="dfwcode"] .settings {
+  background: var(--dfws-bg-elevated);
+  border-color: var(--dfws-border);
+}
+
+:root[data-dfws-app="dfwcode"] .header {
+  border-bottom-color: var(--dfws-border);
+}
+
+:root[data-dfws-app="dfwcode"] .header h2 {
+  color: var(--dfws-text);
+}
+
+:root[data-dfws-app="dfwcode"] label {
+  color: var(--dfws-text-secondary);
+}
+
+:root[data-dfws-app="dfwcode"] input,
+:root[data-dfws-app="dfwcode"] select,
+:root[data-dfws-app="dfwcode"] textarea,
+:root[data-dfws-app="dfwcode"] #bulk-input {
+  background: var(--dfws-surface-2) !important;
+  border: 1px solid var(--dfws-border) !important;
+  color: var(--dfws-text) !important;
+}
+
+:root[data-dfws-app="dfwcode"] input:focus,
+:root[data-dfws-app="dfwcode"] select:focus,
+:root[data-dfws-app="dfwcode"] textarea:focus,
+:root[data-dfws-app="dfwcode"] #bulk-input:focus {
+  border-color: var(--dfws-accent) !important;
+}
+
+:root[data-dfws-app="dfwcode"] .nav-item:hover {
+  color: var(--dfws-text);
+  background: var(--dfws-surface-hover);
+}
+
+:root[data-dfws-app="dfwcode"] .nav-item.active {
+  background: var(--dfws-accent);
+  color: var(--dfws-accent-contrast);
+  box-shadow: 0 0 15px var(--dfws-accent-soft);
+}
+
+:root[data-dfws-app="dfwcode"] .type-opt.active,
+:root[data-dfws-app="dfwcode"] .vis-item.active {
+  border-color: var(--dfws-accent);
+  background: var(--dfws-accent-soft);
+}
+
+:root[data-dfws-app="dfwcode"] .tooltip {
+  background: var(--dfws-surface-2);
+  color: var(--dfws-text);
+  border-color: var(--dfws-border-strong);
+  box-shadow: var(--dfws-shadow-sm);
+}
+
+:root[data-dfws-app="dfwcode"] .stage {
+  background-color: var(--dfws-bg);
+  background-image: radial-gradient(color-mix(in srgb, var(--dfws-border) 55%, transparent) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Keep QR & Barcode preview stage crisp white for universal scannability */
+:root[data-dfws-app="dfwcode"] #cardContainer,
+:root[data-dfws-app="dfwcode"] #bar-wrapper {
+  background: #ffffff;
+  color: #000000;
+}
+
+:root[data-dfws-app="dfwcode"] .actions {
+  background: var(--dfws-surface);
+  border-color: var(--dfws-border);
+}
+
+:root[data-dfws-app="dfwcode"] .btn-p {
+  background: var(--dfws-accent);
+  color: var(--dfws-accent-contrast);
+}
+
+:root[data-dfws-app="dfwcode"] .btn-p:hover {
+  background: color-mix(in srgb, var(--dfws-accent) 88%, #000000);
+}
+
+:root[data-dfws-app="dfwcode"] .btn-s {
+  background: var(--dfws-surface-2);
+  border: 1px solid var(--dfws-border);
+  color: var(--dfws-text);
+}
+
+:root[data-dfws-app="dfwcode"] .btn-s:hover {
+  background: var(--dfws-surface-hover);
+  border-color: var(--dfws-border-strong);
+}
+
+:root[data-dfws-app="dfwcode"] .history-item {
+  background: var(--dfws-surface-2);
+  border-color: var(--dfws-border);
+}
+
+:root[data-dfws-app="dfwcode"] .history-item:hover {
+  background: var(--dfws-surface-hover);
+}
+
+:root[data-dfws-app="dfwcode"] .modal {
+  background: var(--dfws-surface);
+  border-color: var(--dfws-border-strong);
+  color: var(--dfws-text);
+}
+
+/* Standard */
+:root[data-dfws-app="dfwcode"][data-dfws-style="standard"] .actions {
+  box-shadow: var(--dfws-shadow-md);
+}
+
+/* Liquid Glass */
+:root[data-dfws-app="dfwcode"][data-dfws-style="liquid-glass"] .sidebar,
+:root[data-dfws-app="dfwcode"][data-dfws-style="liquid-glass"] .actions,
+:root[data-dfws-app="dfwcode"][data-dfws-style="liquid-glass"] .modal {
+  background: var(--dfws-lg-surface-strong, var(--dfws-surface-glass)) !important;
+  border-color: var(--dfws-lg-border-chrome, var(--dfws-border-strong)) !important;
+  backdrop-filter: var(--dfws-lg-backdrop-filter, var(--dfws-lg-blur, blur(22px) saturate(185%)));
+  -webkit-backdrop-filter: var(--dfws-lg-backdrop-filter, var(--dfws-lg-blur, blur(22px) saturate(185%)));
+  box-shadow: var(--dfws-lg-specular), var(--dfws-lg-shadow);
+}
+
+:root[data-dfws-app="dfwcode"][data-dfws-style="liquid-glass"] .actions {
+  border-radius: var(--dfws-radius-pill);
+}
+
+:root[data-dfws-app="dfwcode"][data-dfws-style="liquid-glass"] .settings {
+  background: var(--dfws-lg-surface, var(--dfws-bg-elevated));
+}
+
+/* Nothing OS */
+:root[data-dfws-app="dfwcode"][data-dfws-style="nothing"] .sidebar,
+:root[data-dfws-app="dfwcode"][data-dfws-style="nothing"] .settings,
+:root[data-dfws-app="dfwcode"][data-dfws-style="nothing"] .actions,
+:root[data-dfws-app="dfwcode"][data-dfws-style="nothing"] .modal {
+  background: var(--dfws-surface) !important;
+  border-color: var(--dfws-border) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+:root[data-dfws-app="dfwcode"][data-dfws-style="nothing"] .stage {
+  background-color: var(--dfws-bg) !important;
+}
+
+:root[data-dfws-app="dfwcode"][data-dfws-style="nothing"] .header h2,
+:root[data-dfws-app="dfwcode"][data-dfws-style="nothing"] .logo {
+  font-family: var(--dfws-font-display) !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Flat */
+:root[data-dfws-app="dfwcode"][data-dfws-style="flat"] .sidebar,
+:root[data-dfws-app="dfwcode"][data-dfws-style="flat"] .settings,
+:root[data-dfws-app="dfwcode"][data-dfws-style="flat"] .actions,
+:root[data-dfws-app="dfwcode"][data-dfws-style="flat"] .modal {
+  background: var(--dfws-surface) !important;
+  border-color: var(--dfws-border) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Neon */
+:root[data-dfws-app="dfwcode"][data-dfws-style="neon"] .sidebar,
+:root[data-dfws-app="dfwcode"][data-dfws-style="neon"] .actions,
+:root[data-dfws-app="dfwcode"][data-dfws-style="neon"] .modal {
+  border-color: color-mix(in srgb, var(--dfws-accent) 48%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--dfws-accent) 20%, transparent);
+}
+
+#dfwcode-dfws-panel .dfws-settings {
+  gap: 12px;
+}
+
+#dfwcode-dfws-panel .dfws-settings-section {
+  background: var(--dfws-surface-2);
+  border-color: var(--dfws-border);
+}
+
+@media (max-width: 767px) {
+  :root[data-dfws-app="dfwcode"] .sidebar {
+    height: calc(65px + var(--dfws-safe-bottom));
+    padding-bottom: var(--dfws-safe-bottom);
+  }
+  :root[data-dfws-app="dfwcode"] .nav-item {
+    min-height: 44px;
+  }
+}

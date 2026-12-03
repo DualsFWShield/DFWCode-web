@@ -38,11 +38,13 @@
   border-color: var(--dfws-border);
 }
 
-:root[data-dfws-app="dfwcode"] .sidebar .logo {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
+@media (min-width: 768px) {
+  :root[data-dfws-app="dfwcode"] .sidebar .logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
 }
 
 :root[data-dfws-app="dfwcode"] .dfwcode-brand-icon {
@@ -238,12 +240,54 @@
   border-color: var(--dfws-border);
 }
 
+:root[data-dfws-app="dfwcode"] .sidebar.has-sliding-pill .nav-item {
+  position: relative;
+  z-index: 2;
+  border-radius: var(--dfws-radius-pill);
+}
+
+:root[data-dfws-app="dfwcode"] .sidebar.has-sliding-pill .nav-item.active,
+:root[data-dfws-app="dfwcode"] .sidebar.has-sliding-pill .nav-item.is-pill-hover {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--dfws-accent) !important;
+}
+
 @media (max-width: 767px) {
   :root[data-dfws-app="dfwcode"] .sidebar {
     height: calc(65px + var(--dfws-safe-bottom));
-    padding-bottom: var(--dfws-safe-bottom);
+    padding: 0 6px var(--dfws-safe-bottom);
+    gap: 4px;
+  }
+  :root[data-dfws-app="dfwcode"] .sidebar .logo,
+  :root[data-dfws-app="dfwcode"] .sidebar > div[style*="height: 1px"],
+  :root[data-dfws-app="dfwcode"] .sidebar > div[style*="flex:1"] {
+    display: none !important;
   }
   :root[data-dfws-app="dfwcode"] .nav-item {
+    border-radius: var(--dfws-radius-pill);
+    height: 44px;
     min-height: 44px;
+    flex: 1 1 0;
+  }
+  :root[data-dfws-app="dfwcode"] .settings {
+    padding-bottom: calc(92px + var(--dfws-safe-bottom));
+  }
+  :root[data-dfws-app="dfwcode"][data-dfws-style="liquid-glass"] .sidebar {
+    left: max(12px, var(--dfws-safe-left)) !important;
+    right: max(12px, var(--dfws-safe-right)) !important;
+    bottom: max(10px, var(--dfws-safe-bottom)) !important;
+    width: auto !important;
+    height: 58px !important;
+    padding: 5px 6px !important;
+    border-radius: 999px !important;
+    border: 1px solid var(--dfws-lg-border-chrome, var(--dfws-border-strong)) !important;
+    box-shadow: var(--dfws-lg-specular), var(--dfws-lg-shadow) !important;
+    gap: 4px;
+  }
+  :root[data-dfws-app="dfwcode"][data-dfws-style="liquid-glass"] .sidebar .nav-item {
+    border-radius: 999px !important;
+    height: 46px !important;
+    min-height: 46px !important;
   }
 }

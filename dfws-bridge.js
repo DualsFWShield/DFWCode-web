@@ -36,10 +36,19 @@ DFWSShell.init({
 });
 
 DFWSEngine.registerGlassTargets([
-  { selector: '.sidebar', kind: 'topbar', depth: 11, strength: 52, chromaticAberration: 2, blur: 2.5, saturate: 1.75, brightness: 1.05 },
+  { selector: '.sidebar', kind: 'bar', depth: 11, strength: 52, chromaticAberration: 2, blur: 2.5, saturate: 1.75, brightness: 1.05 },
   { selector: '.actions', kind: 'bar', depth: 11, strength: 56, chromaticAberration: 3, blur: 2.5, saturate: 1.78, brightness: 1.06 },
   { selector: '.modal', kind: 'modal', depth: 14, strength: 64, chromaticAberration: 3, blur: 3.5, saturate: 1.8, brightness: 1.05 }
 ]);
+
+const sidebarEl = document.querySelector('.sidebar');
+if (sidebarEl) {
+  DFWSShell.attachSlidingPill(sidebarEl, {
+    itemSelector: '.nav-item',
+    activeClass: 'active',
+    pillClass: 'dfws-nav-pill'
+  });
+}
 
 function bindAction(el, handler) {
   if (!el) return;

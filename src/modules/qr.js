@@ -171,33 +171,75 @@ export function updateQR(dataOverride) {
         }
     }
 
-    // Save to history & sync pinned QR widget (Debounced to avoid spam)
+let _widgetSyncTimer = null;
+function syncDFWCodeNativeWidget(qrData) {
+    clearTimeout(_widgetSyncTimer);
+    _widgetSyncTimer = setTimeout(async () => {
+        try {
+            const widgetPlugin = window.Capacitor?.Plugins?.DFWWidget;
+            if (!widgetPlugin?.updateWidget) return;
+            let historyCount = 0;
+            try {
+                historyCount = JSON.parse(localStorage.getItem('dfw_history') || '[]').length;
+            } catch (_) {}
+            const label = String(qrData || 'QR Studio').slice(0, 28);
+            const wrapper = document.getElementById('qr-wrapper');
+            const svgEl = wrapper?.querySelector('svg');
+            let pngDataUrl = '';
+
+            if (svgEl) {
+                try {
+                    const cloned = svgEl.cloneNode(true);
+                    cloned.setAttribute('width', '512');
+                    cloned.setAttribute('height', '512');
+                    const xml = new XMLSerializer().serializeToString(cloned);
+                    const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    pngDataUrl = await new Promise((resolve) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const c = document.createElement('canvas');
+                            c.width = 512;
+                            c.height = 512;
+                            const ctx = c.getContext('2d');
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, 512, 512);
+                            ctx.drawImage(img, 0, 0, 512, 512);
+                            URL.revokeObjectURL(url);
+                            resolve(c.toDataURL('image/png'));
+                        };
+                        img.onerror = () => { URL.revokeObjectURL(url); resolve(''); };
+                        img.src = url;
+                    });
+                } catch (_) {}
+            }
+
+            if (!pngDataUrl && typeof state.qrEngine?.getRawData === 'function') {
+                const rawBlob = await state.qrEngine.getRawData('png');
+                if (rawBlob) {
+                    pngDataUrl = await new Promise((resolve) => {
+                        const reader = new FileReader();
+                        reader.onloadend = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+                        reader.onerror = () => resolve('');
+                        reader.readAsDataURL(rawBlob);
+                    });
+                }
+            }
+
+            if (pngDataUrl) {
+                await widgetPlugin.updateWidget({ label, historyCount, qrPngBase64: pngDataUrl });
+            }
+        } catch (_) {}
+    }, 350);
+}
+
+    // Save to history & sync pinned QR widget
     if (state.qrEngine && state.mode === 'qr') {
+        const currentQrData = dataOverride || getQrData();
+        syncDFWCodeNativeWidget(currentQrData);
         clearTimeout(state.historyTimer);
         state.historyTimer = setTimeout(() => {
-            const qrData = getQrData();
-            HistorySystem.add(qrData);
-            try {
-                const widgetPlugin = window.Capacitor?.Plugins?.DFWWidget;
-                if (widgetPlugin?.updateWidget && typeof state.qrEngine.getRawData === 'function') {
-                    state.qrEngine.getRawData('png').then((blob) => {
-                        if (!blob) return;
-                        const reader = new FileReader();
-                        reader.onloadend = () => {
-                            let historyCount = 0;
-                            try {
-                                historyCount = JSON.parse(localStorage.getItem('dfw_history') || '[]').length;
-                            } catch (_) {}
-                            widgetPlugin.updateWidget({
-                                label: String(qrData || 'QR Studio').slice(0, 28),
-                                historyCount,
-                                qrPngBase64: typeof reader.result === 'string' ? reader.result : ''
-                            }).catch(() => {});
-                        };
-                        reader.readAsDataURL(blob);
-                    }).catch(() => {});
-                }
-            } catch (_) {}
+            HistorySystem.add(currentQrData);
         }, 2000);
     }
 

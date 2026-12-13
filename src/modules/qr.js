@@ -171,11 +171,33 @@ export function updateQR(dataOverride) {
         }
     }
 
-    // Save to history (Debounced to avoid spam)
+    // Save to history & sync pinned QR widget (Debounced to avoid spam)
     if (state.qrEngine && state.mode === 'qr') {
         clearTimeout(state.historyTimer);
         state.historyTimer = setTimeout(() => {
-            HistorySystem.add(getQrData());
+            const qrData = getQrData();
+            HistorySystem.add(qrData);
+            try {
+                const widgetPlugin = window.Capacitor?.Plugins?.DFWWidget;
+                if (widgetPlugin?.updateWidget && typeof state.qrEngine.getRawData === 'function') {
+                    state.qrEngine.getRawData('png').then((blob) => {
+                        if (!blob) return;
+                        const reader = new FileReader();
+                        reader.onloadend = () => {
+                            let historyCount = 0;
+                            try {
+                                historyCount = JSON.parse(localStorage.getItem('dfw_history') || '[]').length;
+                            } catch (_) {}
+                            widgetPlugin.updateWidget({
+                                label: String(qrData || 'QR Studio').slice(0, 28),
+                                historyCount,
+                                qrPngBase64: typeof reader.result === 'string' ? reader.result : ''
+                            }).catch(() => {});
+                        };
+                        reader.readAsDataURL(blob);
+                    }).catch(() => {});
+                }
+            } catch (_) {}
         }, 2000);
     }
 
